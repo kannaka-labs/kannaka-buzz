@@ -225,16 +225,25 @@ mod tests {
         let text = "the plumkettle quay";
         let check = || {
             assert_eq!(std::fs::read_to_string(dir.join("given")).unwrap(), text);
-            let shown = String::from_utf8_lossy(&std::fs::read(dir.join("shown")).unwrap()).to_string();
-            assert!(shown.contains("--stdin") && !shown.contains("plumkettle"), "{shown}");
+            let shown =
+                String::from_utf8_lossy(&std::fs::read(dir.join("shown")).unwrap()).to_string();
+            assert!(
+                shown.contains("--stdin") && !shown.contains("plumkettle"),
+                "{shown}"
+            );
         };
-        client.remember(text, RememberOptions::default()).await.unwrap();
+        client
+            .remember(text, RememberOptions::default())
+            .await
+            .unwrap();
         check();
         assert!(client.recall(text, 3).await.unwrap().is_empty());
         check();
         std::fs::write(dir.join("old"), "").unwrap();
         let err = client.recall(text, 3).await.unwrap_err();
-        assert!(matches!(err, KannakaError::TooOld { .. }) && !err.to_string().contains("plumkettle"));
+        assert!(
+            matches!(err, KannakaError::TooOld { .. }) && !err.to_string().contains("plumkettle")
+        );
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
