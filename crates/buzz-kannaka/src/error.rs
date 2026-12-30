@@ -24,6 +24,14 @@ pub enum KannakaError {
         stderr: String,
     },
 
+    /// The CLI does not know `--stdin`. The text is not put on its command
+    /// line instead, so nothing was stored or searched.
+    #[error("the installed kannaka is too old to take text on standard input for {command}; nothing was done, update kannaka")]
+    TooOld {
+        /// The subcommand that was refused.
+        command: String,
+    },
+
     /// The CLI produced output this adapter could not parse.
     #[error("unparseable kannaka {command} output: {source}")]
     Parse {
